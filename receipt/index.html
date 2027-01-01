@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>알바 영수증 — 몇 시간짜리 소비야?</title>
+<meta name="description" content="이거 사려면 알바 몇 시간? 영수증으로 현실 타격 + 가성비 대체품 확인.">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1055306032295929" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    background: #dcdfe4;
+    color: #1f2328;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 14px 36px;
+  }
+  .receipt {
+    width: 100%;
+    max-width: 372px;
+    background: #fffefb;
+    padding: 22px 20px 26px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.14);
+    position: relative;
+  }
+  .receipt::before, .receipt::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    height: 10px;
+    background-size: 16px 10px;
+  }
+  .receipt::before {
+    top: -10px;
+    background-image: linear-gradient(135deg, transparent 50%, #fffefb 50%), linear-gradient(45deg, #fffefb 50%, transparent 50%);
+  }
+  .receipt::after {
+    bottom: -10px;
+    background-image: linear-gradient(315deg, transparent 50%, #fffefb 50%), linear-gradient(225deg, #fffefb 50%, transparent 50%);
+  }
+  .store { text-align: center; padding-bottom: 10px; }
+  .store h1 { font-size: 20px; font-weight: 900; letter-spacing: 0.06em; font-family: 'Pretendard', sans-serif; }
+  .store p { font-size: 11px; color: #646b73; margin-top: 3px; }
+  .dash { border: none; border-top: 1.5px dashed #9ba1a8; margin: 12px 0; }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .preset {
+    background: #f1f3f5; border: 1px solid #cbd0d6; padding: 5px 9px;
+    font-size: 11px; font-weight: 700; color: #2b3036; cursor: pointer; font-family: 'Pretendard', sans-serif;
+  }
+  .preset:active { background: #1f2328; color: #fff; }
+
+  .row-in { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; }
+  .row-in label { font-weight: 700; color: #495057; white-space: nowrap; font-family: 'Pretendard', sans-serif; }
+  .row-in input {
+    width: 62%; border: none; border-bottom: 1.5px solid #2b3036; background: transparent;
+    padding: 5px 2px; font-size: 14px; font-weight: 800; text-align: right; color: #111;
+    font-family: 'JetBrains Mono', 'Pretendard', monospace; outline: none;
+  }
+  .row-in input:focus { border-bottom-color: #d92d20; }
+  .btn-print {
+    width: 100%; margin-top: 6px; padding: 11px; background: #1f2328; color: #fff;
+    border: none; font-size: 13px; font-weight: 800; cursor: pointer; letter-spacing: 0.04em;
+    font-family: 'Pretendard', sans-serif;
+  }
+  .btn-print:active { background: #d92d20; }
+
+  .lines { font-size: 12px; display: flex; flex-direction: column; gap: 6px; font-family: 'Pretendard', sans-serif; }
+  .line { display: flex; justify-content: space-between; align-items: baseline; }
+  .line .k { color: #57606a; }
+  .line .v { font-family: 'JetBrains Mono', monospace; font-weight: 800; }
+
+  .total-box { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0; }
+  .total-box .tk { font-size: 14px; font-weight: 900; font-family: 'Pretendard', sans-serif; }
+  .total-box .tv { font-size: 26px; font-weight: 900; letter-spacing: -0.03em; color: #d92d20; }
+
+  .stamp-wrap { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
+  .verdict { font-size: 12px; line-height: 1.45; font-weight: 700; color: #24292f; font-family: 'Pretendard', sans-serif; flex: 1; }
+  .stamp {
+    border: 2.5px solid #d92d20; color: #d92d20; padding: 5px 10px; font-size: 13px; font-weight: 900;
+    transform: rotate(-8deg); white-space: nowrap; font-family: 'Pretendard', sans-serif;
+    letter-spacing: 0.05em;
+  }
+  .stamp.ok { border-color: #16a34a; color: #16a34a; }
+
+  .share-box {
+    width: 100%; height: 58px; margin-top: 6px; background: #f6f7f8; border: 1px dashed #9ba1a8;
+    padding: 8px; font-size: 12px; color: #1f2328; line-height: 1.4; resize: none;
+    font-family: 'Pretendard', sans-serif; user-select: text; -webkit-user-select: text;
+  }
+
+  .aff { display: flex; flex-direction: column; gap: 6px; font-family: 'Pretendard', sans-serif; }
+  .aff-head { font-size: 11px; font-weight: 800; color: #57606a; letter-spacing: 0.03em; }
+  .aff-link {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 9px; background: #f6f7f8; border: 1px solid #d0d7de;
+    color: #1f2328; text-decoration: none; font-size: 12px; font-weight: 700;
+  }
+  .aff-link span { color: #d92d20; font-size: 11px; }
+  .ftc { font-size: 10px; color: #8c959f; line-height: 1.35; margin-top: 2px; font-family: 'Pretendard', sans-serif; }
+
+  .barcode {
+    margin: 14px auto 4px;
+    height: 36px;
+    width: 82%;
+    background: repeating-linear-gradient(
+      90deg,
+      #1f2328 0 2px, transparent 2px 4px,
+      #1f2328 4px 7px, transparent 7px 9px,
+      #1f2328 9px 10px, transparent 10px 14px,
+      #1f2328 14px 17px, transparent 17px 19px
+    );
+  }
+  .bc-num { text-align: center; font-size: 10px; letter-spacing: 0.22em; color: #6e7781; }
+  .xlink {
+    display: block; text-align: center; margin: 2px 0 14px; padding-top: 11px;
+    border-top: 1px dashed #9ba1a8;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+    color: #57606a; text-decoration: none; font-family: 'Pretendard', sans-serif;
+  }
+  .xlink:active, .xlink:hover { color: #1f2328; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="receipt">
+  <div class="store">
+    <h1>인생 영수증</h1>
+    <p>TEL. 000-현실-자각 · 카드취소 불가</p>
+  </div>
+
+  <hr class="dash">
+
+  <div class="presets">
+    <button class="preset" data-name="아이폰" data-price="1390000">아이폰</button>
+    <button class="preset" data-name="에어팟" data-price="259000">에어팟</button>
+    <button class="preset" data-name="패딩" data-price="320000">패딩</button>
+    <button class="preset" data-name="치킨" data-price="23000">치킨</button>
+    <button class="preset" data-name="콘서트" data-price="165000">콘서트</button>
+  </div>
+
+  <div class="row-in"><label for="itemName">품목명</label><input id="itemName" value="에어팟"></div>
+  <div class="row-in"><label for="itemPrice">결제금액(원)</label><input id="itemPrice" type="number" inputmode="numeric" value="259000"></div>
+  <div class="row-in"><label for="wage">내 시급(원)</label><input id="wage" type="number" inputmode="numeric" value="10320"></div>
+  <button class="btn-print" id="calcBtn">영수증 다시 출력</button>
+
+  <hr class="dash">
+
+  <div class="lines">
+    <div class="line"><span class="k">품목</span><span class="v" id="outName">에어팟</span></div>
+    <div class="line"><span class="k">판매가</span><span class="v" id="outPrice">259,000원</span></div>
+    <div class="line"><span class="k">8시간 풀타임 환산</span><span class="v" id="outDays">3.1일</span></div>
+    <div class="line"><span class="k">삼각김밥 환산</span><span class="v" id="outKimbap">172개</span></div>
+    <div class="line"><span class="k">국밥 환산</span><span class="v" id="outSoup">25그릇</span></div>
+  </div>
+
+  <hr class="dash">
+
+  <div class="total-box">
+    <span class="tk">필요 알바 시간</span>
+    <span class="tv" id="outHours">25시간 6분</span>
+  </div>
+
+  <div class="stamp-wrap">
+    <div class="verdict" id="outVerdict">주말 풀타임 2~3일 깎는 가격. 하루만 참아 봐.</div>
+    <div class="stamp" id="outStamp">보류</div>
+  </div>
+
+  <hr class="dash">
+
+  <div style="font-size:11px;font-weight:800;color:#57606a;font-family:'Pretendard',sans-serif;">댓글 복붙용</div>
+  <textarea class="share-box" id="shareBox" readonly></textarea>
+
+  <hr class="dash">
+
+  <div class="aff">
+    <div class="aff-head">[대체 추천 · 쿠팡 파트너스 자리]</div>
+    <a class="aff-link" href="https://link.coupang.com/" target="_blank" rel="noopener">
+      3만 원대 노캔 무선이어폰 <span>최저가 →</span>
+    </a>
+    <a class="aff-link" href="https://link.coupang.com/" target="_blank" rel="noopener">
+      저지연 게이밍 마우스 <span>최저가 →</span>
+    </a>
+    <div class="ftc">※ 쿠팡 파트너스 내 링크로 교체 후 배포하세요.<br>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
+  </div>
+
+  <a class="xlink" href="../">손가락 테스트 해보기 →</a>
+
+  <div class="barcode"></div>
+  <div class="bc-num">2027-0101-REALITY</div>
+</div>
+
+<script>
+const nameEl = document.getElementById('itemName');
+const priceEl = document.getElementById('itemPrice');
+const wageEl = document.getElementById('wage');
+const shareBox = document.getElementById('shareBox');
+
+document.querySelectorAll('.preset').forEach(btn => {
+  btn.addEventListener('click', () => {
+    nameEl.value = btn.dataset.name;
+    priceEl.value = btn.dataset.price;
+    calc();
+  });
+});
+
+function calc() {
+  const name = nameEl.value.trim() || '이거';
+  const price = Math.max(0, Number(priceEl.value) || 0);
+  const wage = Math.max(100, Number(wageEl.value) || 10320);
+  const totalHrs = price / wage;
+  const hrs = Math.floor(totalHrs);
+  const mins = Math.round((totalHrs - hrs) * 60);
+  const days = (totalHrs / 8).toFixed(1);
+  const kimbap = Math.round(price / 1500);
+  const soup = Math.round(price / 10000);
+
+  let verdict = '가볍게 질러도 멘탈 안 털림.';
+  let stamp = '승인';
+  let ok = true;
+  if (totalHrs >= 100) { verdict = '인생 절반 갈아 넣어야 됨. 당장 창 닫아.'; stamp = '사지마'; ok = false; }
+  else if (totalHrs >= 40) { verdict = '일주일 내내 서서 일한 값. 진짜 필요함?'; stamp = '반려'; ok = false; }
+  else if (totalHrs >= 16) { verdict = '주말 풀타임 2~3일 깎는 가격. 하루만 참아 봐.'; stamp = '보류'; ok = false; }
+  else if (totalHrs >= 5) { verdict = '하루 일당 반 넘게 날아감. 고민 좀 해라.'; stamp = '재고'; ok = false; }
+
+  document.getElementById('outName').textContent = name;
+  document.getElementById('outPrice').textContent = `${price.toLocaleString()}원`;
+  document.getElementById('outDays').textContent = `${days}일`;
+  document.getElementById('outKimbap').textContent = `${kimbap}개`;
+  document.getElementById('outSoup').textContent = `${soup}그릇`;
+  document.getElementById('outHours').textContent = `${hrs}시간 ${mins}분`;
+  document.getElementById('outVerdict').textContent = verdict;
+
+  const st = document.getElementById('outStamp');
+  st.textContent = stamp;
+  st.className = 'stamp' + (ok ? ' ok' : '');
+
+  shareBox.value = `[인생 영수증] ${name} ${price.toLocaleString()}원 = 알바 ${hrs}시간 ${mins}분 (국밥 ${soup}그릇)\n판정: [${stamp}] ${verdict}`;
+}
+
+document.getElementById('calcBtn').addEventListener('click', calc);
+shareBox.addEventListener('focus', e => e.target.select());
+calc();
+</script>
+</body>
+</html>
