@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>손가락 테스트 — 반응속도 · 5초 감각 · 1→16</title>
+<meta name="description" content="초록불 뜨는 순간 반응속도(ms), 블라인드 5.00초 감각, 1→16 광속 터치 테스트. 친구랑 기록 배틀해 봐.">
+<meta property="og:title" content="손가락 테스트 — 너 몇 ms 나옴?">
+<meta property="og:description" content="반응속도 평균 250ms. 200ms 밑으로 찍으면 인정함.">
+<meta property="og:type" content="website">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #f4f2ec;
+    --paper: #ffffff;
+    --ink: #111111;
+    --muted: #66645e;
+    --red: #ff3b1d;
+    --green: #00a859;
+    --border: 2px solid #111111;
+    --shadow: 4px 4px 0 #111111;
+  }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 32px;
+  }
+  .app { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 14px; }
+
+  .top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 2px solid var(--ink); padding-bottom: 10px;
+  }
+  .title { font-size: 22px; font-weight: 900; letter-spacing: -0.04em; }
+  .ver { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--muted); }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tab {
+    background: var(--paper); border: var(--border); color: var(--muted);
+    padding: 10px 4px; font-size: 13px; font-weight: 800; cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink); transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .tab.active {
+    background: var(--ink); color: var(--paper);
+    transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  .arena {
+    background: var(--paper); border: var(--border); box-shadow: var(--shadow);
+    padding: 22px 18px; min-height: 310px; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center; gap: 14px;
+    transition: background 0.08s;
+  }
+  .arena.wait { background: var(--red); color: #fff; }
+  .arena.wait .sub { color: rgba(255,255,255,0.88); }
+  .arena.go { background: var(--green); color: #fff; }
+  .arena.go .sub { color: rgba(255,255,255,0.92); }
+  .arena.tapzone { cursor: pointer; user-select: none; -webkit-user-select: none; }
+
+  .label-sm {
+    font-size: 12px; font-weight: 800; letter-spacing: 0.02em;
+    border-bottom: 2px solid currentColor; padding-bottom: 2px;
+  }
+  .big-val {
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    font-size: 56px; font-weight: 900; letter-spacing: -0.04em; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .tier { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; }
+  .sub { font-size: 13px; color: var(--muted); line-height: 1.5; font-weight: 500; }
+
+  .btn {
+    width: 100%; background: var(--ink); color: var(--paper);
+    border: var(--border); padding: 14px; font-size: 15px; font-weight: 900;
+    cursor: pointer; box-shadow: 3px 3px 0 var(--red);
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--red); }
+
+  .grid16 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+  .cell {
+    background: var(--bg); border: var(--border); height: 56px;
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 900;
+    color: var(--ink); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; user-select: none; -webkit-user-select: none;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .cell:active { transform: translate(1px, 1px); box-shadow: none; }
+  .cell.done { background: var(--ink); color: var(--bg); opacity: 0.22; pointer-events: none; box-shadow: none; }
+  .cell.wrong { background: var(--red); color: #fff; }
+
+  .result-card {
+    display: none; background: var(--paper); border: var(--border); box-shadow: var(--shadow);
+    padding: 14px; flex-direction: column; gap: 8px;
+  }
+  .result-card.show { display: flex; }
+  .share-head { font-size: 12px; font-weight: 900; color: var(--red); }
+  .share-box {
+    width: 100%; height: 64px; background: var(--bg); border: 1.5px solid var(--ink);
+    color: var(--ink); font-size: 13px; padding: 9px 10px; line-height: 1.45;
+    resize: none; user-select: text; -webkit-user-select: text;
+    font-family: inherit; font-weight: 600;
+  }
+
+  .bests {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    background: var(--paper); border: var(--border);
+  }
+  .best-box { padding: 10px 6px; text-align: center; }
+  .best-box + .best-box { border-left: 2px solid var(--ink); }
+  .best-k { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .best-v { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 900; margin-top: 2px; }
+
+  .info {
+    background: var(--paper); border: var(--border); padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .info h2 { font-size: 14px; font-weight: 900; border-bottom: 1.5px solid var(--ink); padding-bottom: 6px; }
+  .info p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .info-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .info-tbl th, .info-tbl td { border: 1px solid #d6d3cb; padding: 6px 8px; text-align: left; }
+  .info-tbl th { background: var(--bg); font-weight: 800; }
+  .foot { font-size: 11px; color: #9c988f; text-align: center; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="title">손가락 테스트</div>
+    <div class="ver">v1.2</div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-mode="react">반응속도</button>
+    <button class="tab" data-mode="blind">5초 감각</button>
+    <button class="tab" data-mode="grid">1→16</button>
+  </div>
+
+  <div class="arena" id="arena"></div>
+
+  <div class="result-card" id="resultCard">
+    <div class="share-head">댓글용 복붙</div>
+    <textarea class="share-box" id="shareBox" readonly></textarea>
+  </div>
+
+  <div class="bests">
+    <div class="best-box"><div class="best-k">최고 반응</div><div class="best-v" id="bestReact">-</div></div>
+    <div class="best-box"><div class="best-k">5초 오차</div><div class="best-v" id="bestBlind">-</div></div>
+    <div class="best-box"><div class="best-k">1→16 최고</div><div class="best-v" id="bestGrid">-</div></div>
+  </div>
+
+  <div class="info">
+    <h2>평균 기록 기준표</h2>
+    <table class="info-tbl">
+      <tr><th>종목</th><th>상위 5%</th><th>평균</th></tr>
+      <tr><td>반응속도 (ms)</td><td>200ms 이하</td><td>240~270ms</td></tr>
+      <tr><td>5초 감각 오차</td><td>±0.10s 이하</td><td>±0.25~0.40s</td></tr>
+      <tr><td>1→16 터치</td><td>8.5초 이하</td><td>12~16초</td></tr>
+    </table>
+    <h2>측정 시 참고</h2>
+    <p>스마트폰 화면 주사율(60Hz/120Hz)과 브라우저 터치 지연 때문에 PC 마우스보다 보통 20~50ms 정도 느리게 나올 수 있습니다. 여러 번 측정해 최고 기록으로 비교해 보세요.</p>
+    <p><strong>개인정보 안내:</strong> 이 사이트는 회원가입이나 서버 전송 없이 브라우저 내부(localStorage)에만 최고 기록을 저장합니다.</p>
+  </div>
+
+  <div class="foot">기록은 이 기기에만 저장됩니다.</div>
+</div>
+
+<script>
+const STORE = 'top1_battle_v1';
+const arena = document.getElementById('arena');
+const resultCard = document.getElementById('resultCard');
+const shareBox = document.getElementById('shareBox');
+
+function getBest() {
+  try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { return {}; }
+}
+function saveBest(k, v) {
+  const b = getBest();
+  if (b[k] == null || v < b[k]) {
+    b[k] = v;
+    localStorage.setItem(STORE, JSON.stringify(b));
+  }
+  renderBests();
+}
+function renderBests() {
+  const b = getBest();
+  document.getElementById('bestReact').textContent = b.react != null ? `${b.react}ms` : '-';
+  document.getElementById('bestBlind').textContent = b.blind != null ? `±${b.blind.toFixed(2)}s` : '-';
+  document.getElementById('bestGrid').textContent = b.grid != null ? `${b.grid.toFixed(2)}s` : '-';
+}
+function showShare(txt) {
+  shareBox.value = txt;
+  resultCard.classList.add('show');
+}
+shareBox.addEventListener('focus', e => e.target.select());
+
+let rTimer = null, bRaf = null;
+function clearTimers() {
+  if (rTimer) { clearTimeout(rTimer); rTimer = null; }
+  if (bRaf) { cancelAnimationFrame(bRaf); bRaf = null; }
+  arena.className = 'arena';
+  arena.onclick = null;
+}
+
+function initReact() {
+  clearTimers();
+  let state = 'idle', startTs = 0;
+  arena.innerHTML = `<div class="label-sm">반응속도 측정</div><div class="big-val">000</div><div class="sub">초록색으로 바뀌는 순간 바로 눌러.<br>평균 250ms, 200ms 밑이면 괴물.</div><button class="btn" id="rStart">시작</button>`;
+  document.getElementById('rStart').onclick = (e) => {
+    e.stopPropagation();
+    state = 'wait';
+    arena.className = 'arena wait tapzone';
+    arena.innerHTML = `<div class="big-val">대기</div><div class="sub">아직 누르지 마</div>`;
+    rTimer = setTimeout(() => {
+      state = 'go';
+      startTs = performance.now();
+      arena.className = 'arena go tapzone';
+      arena.innerHTML = `<div class="big-val">지금</div>`;
+    }, 1300 + Math.random() * 2400);
+
+    arena.onclick = () => {
+      if (state === 'wait') {
+        clearTimeout(rTimer); state = 'idle';
+        arena.className = 'arena';
+        arena.innerHTML = `<div class="tier" style="color:#ff3b1d;">부정출발</div><div class="sub">초록색 보고 눌러야지.</div><button class="btn" id="rRetry">다시</button>`;
+        document.getElementById('rRetry').onclick = (ev) => { ev.stopPropagation(); initReact(); };
+      } else if (state === 'go') {
+        const ms = Math.round(performance.now() - startTs);
+        state = 'done';
+        arena.className = 'arena'; arena.onclick = null;
+        let line = '반사신경 사망 선고', pct = '하위 10%';
+        if (ms < 175) { line = '인간 아님. 핵 의심'; pct = '상위 0.5%'; }
+        else if (ms < 210) { line = '프로게이머 급인데?'; pct = '상위 3%'; }
+        else if (ms < 250) { line = '그냥 숨 쉬는 NPC'; pct = '상위 35%'; }
+        else if (ms < 310) { line = '신호등 바뀌어도 늦을 듯'; pct = '하위 30%'; }
+        saveBest('react', ms);
+        arena.innerHTML = `<div class="label-sm">${pct}</div><div class="big-val">${ms}<span style="font-size:22px">ms</span></div><div class="tier">${line}</div><button class="btn" id="rAgain">다시 하기</button>`;
+        document.getElementById('rAgain').onclick = (ev) => { ev.stopPropagation(); initReact(); };
+        showShare(`${ms}ms (${pct}) — "${line}"\n이거 밑으로 찍는 사람만 댓글 달아`);
+      }
+    };
+  };
+}
+
+function initBlind() {
+  clearTimers();
+  arena.innerHTML = `<div class="label-sm">블라인드 5.00초</div><div class="big-val">0.00</div><div class="sub">2초 뒤엔 숫자가 가려진다.<br>딱 5.00초라고 생각될 때 눌러.</div><button class="btn" id="bStart">출발</button>`;
+  document.getElementById('bStart').onclick = (e) => {
+    e.stopPropagation();
+    const t0 = performance.now();
+    arena.className = 'arena wait tapzone';
+    arena.innerHTML = `<div class="big-val" id="bDisp">0.00</div><div class="sub">5.00초에 화면 터치</div>`;
+    function tick() {
+      const s = (performance.now() - t0) / 1000;
+      const d = document.getElementById('bDisp');
+      if (d) d.textContent = s < 2.0 ? s.toFixed(2) : '?.??';
+      bRaf = requestAnimationFrame(tick);
+    }
+    tick();
+    arena.onclick = () => {
+      cancelAnimationFrame(bRaf); bRaf = null;
+      const s = (performance.now() - t0) / 1000;
+      const err = Math.abs(s - 5.0);
+      arena.className = 'arena'; arena.onclick = null;
+      let line = '5초도 못 세면 컵라면 다 불겠다';
+      if (err <= 0.03) line = '시간 정지 능력자 (사기 아님?)';
+      else if (err <= 0.12) line = '손가락에 타이머 박았냐';
+      else if (err <= 0.30) line = '어정쩡해서 더 킹받네';
+      saveBest('blind', err);
+      arena.innerHTML = `<div class="label-sm">오차 ±${err.toFixed(2)}s</div><div class="big-val">${s.toFixed(2)}<span style="font-size:22px">s</span></div><div class="tier">${line}</div><button class="btn" id="bAgain">다시 하기</button>`;
+      document.getElementById('bAgain').onclick = (ev) => { ev.stopPropagation(); initBlind(); };
+      showShare(`5초 감각: ${s.toFixed(2)}s (오차 ±${err.toFixed(2)}s)\n±0.05 안에 들어오는 사람?`);
+    };
+  };
+}
+
+function initGrid() {
+  clearTimers();
+  const nums = Array.from({length: 16}, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+  let next = 1, t0 = null;
+  arena.innerHTML = `<div class="label-sm" id="gTop">다음: 1</div><div class="grid16" id="gBox"></div><div class="sub">1 누르는 순간 시작.</div>`;
+  const box = document.getElementById('gBox');
+  nums.forEach(n => {
+    const c = document.createElement('div');
+    c.className = 'cell'; c.textContent = n;
+    c.onclick = () => {
+      if (n !== next) {
+        c.classList.add('wrong');
+        setTimeout(() => c.classList.remove('wrong'), 140);
+        return;
+      }
+      if (next === 1) t0 = performance.now();
+      c.classList.add('done');
+      next++;
+      if (next > 16) {
+        const sec = (performance.now() - t0) / 1000;
+        let line = '숫자 찾는 데 하루 다 감';
+        if (sec < 6.0) line = '손가락에 모터 달았냐';
+        else if (sec < 8.5) line = '랭커들 긴장해라';
+        else if (sec < 12.5) line = '이 정도면 양반';
+        saveBest('grid', sec);
+        arena.innerHTML = `<div class="label-sm">1→16 완주</div><div class="big-val">${sec.toFixed(2)}<span style="font-size:22px">s</span></div><div class="tier">${line}</div><button class="btn" id="gAgain">다시 하기</button>`;
+        document.getElementById('gAgain').onclick = initGrid;
+        showShare(`1→16: ${sec.toFixed(2)}s — "${line}"\n10초 컷 못하면 인정해`);
+      } else {
+        document.getElementById('gTop').textContent = `다음: ${next}`;
+      }
+    };
+    box.appendChild(c);
+  });
+}
+
+document.getElementById('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  resultCard.classList.remove('show');
+  const m = b.dataset.mode;
+  if (m === 'react') initReact();
+  else if (m === 'blind') initBlind();
+  else initGrid();
+});
+
+renderBests();
+initReact();
+</script>
+</body>
+</html>
